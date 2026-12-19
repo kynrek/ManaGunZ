@@ -24,16 +24,29 @@ unsigned ps3pad_read()
 
     ioPadGetInfo(&padinfo);
 
-    for(n = 0; n < MAX_PADS; n++) {
-            
-        if(padinfo.status[n])  {
-                    
-            ioPadGetData(n, &paddata);
-            pad_alive = 1;
-            old_pad = (paddata.button[2] << 8) | (paddata.button[3] & 0xff);
-            
-			break;        
+    // Read every connected pad and merge the buttons, so a virtual pad
+    // (webMAN /pad.ps3) works next to the real controller.
+    {
+        static unsigned pad_cache[MAX_PADS];
+        int first = -1;
+        unsigned merged = 0;
+        for(n = 0; n < MAX_PADS; n++) {
+            if(padinfo.status[n])  {
+                paddata.len = 0;
+                ioPadGetData(n, &paddata);
+                pad_alive = 1;
+                if(first < 0) {
+                    // first pad: same behaviour as before
+                    pad_cache[n] = (paddata.button[2] << 8) | (paddata.button[3] & 0xff);
+                    first = n;
+                } else if(paddata.len > 0) {
+                    pad_cache[n] = (paddata.button[2] << 8) | (paddata.button[3] & 0xff);
+                }
+                merged |= pad_cache[n];
+            } else pad_cache[n] = 0;
         }
+        old_pad = merged;
+        n = (first < 0) ? 0 : first;
     }
 
 		
