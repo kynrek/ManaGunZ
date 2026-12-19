@@ -452,7 +452,7 @@ int get_dec_key(unsigned char* d1, unsigned char* d2)
 int establish_session_keys(char keyselection, unsigned char* KA, unsigned char* KB)
 {
 	unsigned char source[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
-	unsigned char buffer7[4];
+	unsigned char buffer7[4] = {0, 0, 0, 0}; // SEND KEY header: only byte 1 is set below, the rest must be 0
 	unsigned char* sourceArray = buffer7;
 	unsigned char destinationArray[20];
 	unsigned char payload[0x24];
